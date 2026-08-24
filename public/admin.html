@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin | KaliPay</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="app-bg">
+  <header class="app-nav">
+    <div class="container app-nav-in glass">
+      <a class="logo" href="/admin.html"><img src="/assets/logo-transparent.png" alt="KaliPay" /><span class="admin-badge">Admin</span></a>
+      <nav class="nav-tabs">
+        <button type="button" class="on" data-view="pendentes">Pendentes</button>
+        <button type="button" data-view="todas">Todas</button>
+        <button type="button" data-view="vendedores">Vendedores</button>
+        <button type="button" data-view="levantamentos">Levantamentos</button>
+        <button type="button" data-view="mensagens">Mensagens</button>
+      </nav>
+      <div class="app-nav-right">
+        <div id="bell-mount"></div>
+        <div class="user-chip" id="btn-sair" title="Sair">
+          <span id="nav-nome">Admin</span>
+          <span class="avatar" id="nav-avatar">A</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    <div class="page-title-row">
+      <div>
+        <h1>Verificação de contas</h1>
+        <p>Revê o BI e a foto enviados por cada vendedor e aprova ou rejeita manualmente.</p>
+      </div>
+    </div>
+
+    <section id="view-pendentes">
+      <div id="lista-pendentes"></div>
+    </section>
+
+    <section id="view-todas" class="hidden">
+      <div id="lista-todas"></div>
+    </section>
+
+    <!-- VENDEDORES -->
+    <section id="view-vendedores" class="hidden">
+      <div class="page-title-row">
+        <div>
+          <h1>Vendedores</h1>
+          <p>Controlo total de cada conta: comissão, suspensão, senha e eliminação.</p>
+        </div>
+      </div>
+      <div class="tools" style="margin-bottom:16px;">
+        <input class="search" id="busca-vendedor" placeholder="Buscar por nome ou número" />
+      </div>
+      <div id="lista-vendedores"></div>
+    </section>
+
+    <!-- LEVANTAMENTOS -->
+    <section id="view-levantamentos" class="hidden">
+      <div class="page-title-row">
+        <div>
+          <h1>Levantamentos</h1>
+          <p>Pedidos de levantamento dos vendedores — aprova quando o pagamento for feito.</p>
+        </div>
+      </div>
+      <div id="lista-levantamentos"></div>
+    </section>
+
+    <!-- MENSAGENS -->
+    <section id="view-mensagens" class="hidden">
+      <div class="page-title-row">
+        <div>
+          <h1>Mensagens</h1>
+          <p>Envia uma notificação interna a um vendedor específico ou a todos.</p>
+        </div>
+      </div>
+      <div class="block glass" style="max-width:560px;">
+        <form id="form-mensagem">
+          <div class="field">
+            <label>Destinatário</label>
+            <input id="msg-destino" placeholder="Número (ex: 841234567) ou 'todos'" required />
+          </div>
+          <div class="field">
+            <label>Título</label>
+            <input id="msg-titulo" placeholder="Ex: Aviso importante" maxlength="200" />
+          </div>
+          <div class="field">
+            <label>Mensagem</label>
+            <textarea id="msg-texto" rows="4" placeholder="Escreve a mensagem..." required style="width:100%;resize:vertical;padding:.7rem;border-radius:10px;font:inherit;"></textarea>
+          </div>
+          <p id="msg-feedback" class="err hidden"></p>
+          <button class="btn btn-primary btn-wide" type="submit" id="btn-enviar-msg">Enviar</button>
+        </form>
+        <div id="msg-whatsapp-wrap" class="hidden" style="margin-top:14px;">
+          <a class="btn btn-outline btn-wide" id="msg-whatsapp-link" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal ver imagem em grande -->
+  <div class="overlay hidden" id="modal-zoom">
+    <div class="modal glass" style="max-height:94vh;">
+      <div class="modal-plain" style="padding:14px;">
+        <button class="modal-close" type="button" data-close style="background:rgba(16,21,31,.4);">×</button>
+        <img id="zoom-img" style="width:100%;border-radius:12px;" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal senha temporária -->
+  <div class="overlay hidden" id="modal-reset-senha">
+    <div class="modal glass">
+      <div class="modal-plain" style="padding:22px;">
+        <button class="modal-close" type="button" data-close>×</button>
+        <div class="kicker">Reposição de senha</div>
+        <h2 style="margin-bottom:6px;">Senha temporária gerada</h2>
+        <p class="muted" style="margin-bottom:16px;">Para <strong id="reset-tel">—</strong>. Copia e envia por WhatsApp. O vendedor vai ter de trocar esta senha no próximo login.</p>
+        <div style="background:rgba(16,21,31,.06);border-radius:12px;padding:14px 18px;text-align:center;margin-bottom:16px;">
+          <span id="reset-senha-valor" style="font-size:1.5rem;font-weight:700;letter-spacing:2px;font-family:monospace;">—</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-dark" type="button" id="btn-copiar-senha" style="flex:1;">Copiar senha</button>
+          <a class="btn btn-primary" id="reset-whatsapp-link" href="#" target="_blank" rel="noopener" style="flex:1;text-align:center;">Enviar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/notificacoes.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

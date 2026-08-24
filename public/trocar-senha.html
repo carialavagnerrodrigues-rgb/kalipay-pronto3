@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trocar senha | KaliPay</title>
+  <link rel="icon" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card glass neu">
+      <div style="text-align:center;">
+        <h1>Nova senha</h1>
+        <p class="muted" style="margin-bottom:20px;">Por segurança, precisas de definir uma nova senha antes de continuar.</p>
+      </div>
+      <form id="form-trocar">
+        <div class="field">
+          <label>Senha atual (temporária)</label>
+          <input id="senha-atual" type="password" placeholder="A senha que recebeste" required autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label>Nova senha</label>
+          <input id="nova-senha" type="password" placeholder="Mínimo 8 caracteres" required minlength="8" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label>Confirmar nova senha</label>
+          <input id="confirmar-senha" type="password" placeholder="Repete a nova senha" required minlength="8" autocomplete="new-password" />
+        </div>
+        <p id="msg" class="err hidden"></p>
+        <button class="btn btn-primary btn-wide neu-btn" type="submit" id="btn-submit">Guardar nova senha</button>
+      </form>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    const user = KPAuth.get();
+    if (!user) location.href = '/entrar.html';
+
+    document.getElementById('form-trocar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const senhaAtual = document.getElementById('senha-atual').value;
+      const novaSenha = document.getElementById('nova-senha').value;
+      const confirmar = document.getElementById('confirmar-senha').value;
+      const msg = document.getElementById('msg');
+      const btn = document.getElementById('btn-submit');
+
+      msg.classList.add('hidden');
+
+      if (novaSenha.length < 8) {
+        msg.textContent = 'A nova senha precisa de pelo menos 8 caracteres.';
+        msg.classList.remove('hidden');
+        return;
+      }
+      if (novaSenha !== confirmar) {
+        msg.textContent = 'As senhas não coincidem.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'A guardar...';
+
+      try {
+        await KPAuth.trocarSenha({ telefoneRaw: user.telefoneRaw, senhaAtual, novaSenha });
+        location.href = user.isAdmin ? '/admin.html' : '/app.html';
+      } catch (err) {
+        msg.textContent = err.message || 'Erro ao trocar a senha.';
+        msg.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Guardar nova senha';
+      }
+    });
+  </script>
+</body>
+</html>

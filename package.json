@@ -1,0 +1,23 @@
+{
+  "name": "kalipay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KaliPay — gateway de pagamento para produtos digitais em Moçambique.",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^6.8.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

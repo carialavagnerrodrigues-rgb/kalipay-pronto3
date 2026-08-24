@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Entrar | KaliPay</title>
+  <link rel="icon" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card glass neu">
+      <div style="text-align:center;">
+        <h1>Entrar</h1>
+        <p class="muted" style="margin-bottom:20px;">Acede ao painel da tua loja.</p>
+      </div>
+      <form id="form-entrar">
+        <div class="field">
+          <label>Telefone (+258)</label>
+          <input id="tel" type="tel" placeholder="84 123 4567" required maxlength="12" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input id="senha" type="password" placeholder="A tua senha" required autocomplete="current-password" />
+        </div>
+        <p id="msg" class="err hidden"></p>
+        <button class="btn btn-primary btn-wide neu-btn" type="submit" id="btn-submit">Entrar</button>
+      </form>
+      <p class="muted" style="margin-top:18px;text-align:center;font-size:.92rem;">
+        Ainda nao tens conta? <a href="/registo.html" style="color:var(--blue);font-weight:700;">Criar conta</a>
+      </p>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.getElementById('form-entrar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const telRaw = document.getElementById('tel').value.replace(/\D/g, '');
+      const senha = document.getElementById('senha').value;
+      const msg = document.getElementById('msg');
+      const btn = document.getElementById('btn-submit');
+
+      if (telRaw.length < 9) {
+        msg.textContent = 'Indica um numero valido (9 digitos).';
+        msg.classList.remove('hidden');
+        return;
+      }
+      if (!senha) {
+        msg.textContent = 'Indica a tua senha.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      const telefone9 = telRaw.slice(-9);
+      btn.disabled = true;
+      btn.textContent = 'A entrar...';
+      msg.classList.add('hidden');
+
+      try {
+        const user = await KPAuth.login({ telefoneRaw: telefone9, senha });
+        if (user.precisaTrocarSenha) {
+          location.href = '/trocar-senha.html';
+          return;
+        }
+        location.href = user.isAdmin ? '/admin.html' : '/app.html';
+      } catch (err) {
+        msg.textContent = err.message || 'Credenciais incorretas.';
+        msg.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verificar conta | KaliPay</title>
+  <link rel="icon" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="app-bg">
+  <header class="app-nav">
+    <div class="container app-nav-in glass">
+      <a class="logo" href="/app.html"><img src="/assets/logo.png" alt="KaliPay" /></a>
+      <a class="btn btn-outline btn-pill" href="/app.html">Painel</a>
+    </div>
+  </header>
+
+  <main class="container page" style="max-width:640px;">
+    <h1 style="font-size:1.9rem;font-weight:700;">Verificar conta</h1>
+    <p class="muted" style="margin:8px 0 24px;">Envia o teu BI e uma foto tua. A verificação é feita manualmente pela nossa equipa.</p>
+
+    <div class="block glass" id="box-estado" style="margin-bottom:16px;"></div>
+
+    <form id="form-verif">
+      <div class="block glass" style="margin-bottom:16px;">
+        <h2 style="font-size:1.05rem;margin-bottom:14px;">1. Bilhete de Identidade</h2>
+        <label class="upload-slot" id="slot-bi">
+          <input type="file" id="input-bi" accept="image/*" />
+          <div id="conteudo-bi">
+            <div style="font-size:1.6rem;margin-bottom:8px;"></div>
+            <strong>Carrega uma foto do teu BI</strong>
+            <p class="muted" style="margin-top:4px;font-size:.88rem;">Frente do documento, bem legível.</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="block glass" style="margin-bottom:16px;">
+        <h2 style="font-size:1.05rem;margin-bottom:14px;">2. Foto tua</h2>
+        <label class="upload-slot" id="slot-foto">
+          <input type="file" id="input-foto" accept="image/*" />
+          <div id="conteudo-foto">
+            <div style="font-size:1.6rem;margin-bottom:8px;"></div>
+            <strong>Carrega uma selfie ou foto tua</strong>
+            <p class="muted" style="margin-top:4px;font-size:.88rem;">Rosto visível, boa iluminação.</p>
+          </div>
+        </label>
+      </div>
+
+      <p id="msg" class="err hidden"></p>
+      <button class="btn btn-primary btn-wide btn-lg" type="submit" id="btn-enviar">Enviar para verificação</button>
+    </form>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const user = KPAuth.require();
+    if (!user) throw new Error('auth');
+    const $ = (s) => document.querySelector(s);
+
+    let biImagem = null;
+    let fotoImagem = null;
+
+    function lerImagem(input, slotEl, contentEl, onLoaded) {
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          onLoaded(reader.result);
+          slotEl.classList.add('filled');
+          contentEl.innerHTML = `<img class="upload-preview" src="${reader.result}" alt="" /><p class="ok">Carregado — clica para trocar</p>`;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    lerImagem($('#input-bi'), $('#slot-bi'), $('#conteudo-bi'), (data) => (biImagem = data));
+    lerImagem($('#input-foto'), $('#slot-foto'), $('#conteudo-foto'), (data) => (fotoImagem = data));
+
+    function renderEstado(v) {
+      const box = $('#box-estado');
+      const map = {
+        nenhum: { cls: 'nenhum', label: 'Ainda não verificaste a tua conta'},
+        pendente: { cls: 'pendente', label: 'A tua verificação está em análise' },
+        aprovado: { cls: 'aprovado', label: 'Conta verificada' },
+        rejeitado: { cls: 'rejeitado', label: 'Verificação rejeitada' },
+      };
+      const info = map[v.status] || map.nenhum;
+      box.innerHTML = `
+        <span class="verif-status ${info.cls}">${info.label}</span>
+        ${v.status === 'rejeitado' && v.motivo ? `<p class="muted" style="margin-top:10px;">${v.motivo}</p>` : ''}
+        ${v.status === 'pendente' ? `<p class="muted" style="margin-top:10px;">Normalmente demora poucas horas. Vais receber uma notificação no painel.</p>` : ''}
+      `;
+      const form = $('#form-verif');
+      if (v.status === 'pendente' || v.status === 'aprovado') {
+        form.classList.add('hidden');
+      }
+    }
+
+    async function carregarEstado() {
+      try {
+        const { verificacao } = await KPApi.obterVerificacao(user.telefoneRaw);
+        renderEstado(verificacao);
+      } catch {
+        renderEstado({ status: 'nenhum' });
+      }
+    }
+
+    $('#form-verif').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('#msg');
+      msg.classList.add('hidden');
+      if (!biImagem || !fotoImagem) {
+        msg.textContent = 'Carrega o BI e a foto antes de enviar.';
+        msg.classList.remove('hidden');
+        return;
+      }
+      const btn = $('#btn-enviar');
+      btn.disabled = true;
+      btn.textContent = 'A enviar...';
+      try {
+        await KPApi.submeterVerificacao({
+          telefone: user.telefoneRaw,
+          nome: user.nome,
+          biImagem,
+          fotoImagem,
+        });
+        await carregarEstado();
+      } catch (err) {
+        msg.textContent = err.message || 'Erro ao enviar. Tenta novamente.';
+        msg.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar para verificação';
+      }
+    });
+
+    carregarEstado();
+  </script>
+</body>
+</html>

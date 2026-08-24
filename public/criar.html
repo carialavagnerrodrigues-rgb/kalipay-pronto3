@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Criar produto | KaliPay</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="app-bg">
+  <div class="container-sm">
+    <div class="wiz-top">
+      <a href="/app.html" class="muted">Voltar</a>
+      <div class="dots" id="dots"></div>
+      <span style="width:64px;"></span>
+    </div>
+
+    <div class="wiz">
+      <!-- Step 1 tipo -->
+      <section class="step-pane" data-step="1">
+        <h1>Criar produto</h1>
+        <p class="muted">Primeiro escolhe o tipo. No proximo passo adicionas titulo, descricao e preco.</p>
+        <p class="kicker" style="margin-top:22px;">Tipo de produto</p>
+        <div class="type-grid" id="tipos">
+          <button type="button" class="type-card on" data-tipo="Ebook" data-hint="Venda livros digitais, manuais e guias em PDF. Pode adicionar ate 5 ficheiros.">
+            <div class="ti">E</div>
+            <strong>Ebook</strong>
+            <p>Livros, guias e manuais em PDF entregues automaticamente.</p>
+          </button>
+          <button type="button" class="type-card" data-tipo="Templates" data-hint="Modelos prontos em PDF, Word, Excel, PowerPoint, Figma ou imagem.">
+            <div class="ti">T</div>
+            <strong>Templates</strong>
+            <p>Modelos prontos em PDF, Word, Excel, PowerPoint, Figma ou imagem.</p>
+          </button>
+          <button type="button" class="type-card" data-tipo="Grupo privado" data-hint="Venda acesso a grupos pagos no WhatsApp, Telegram ou outra comunidade. Sem upload de ficheiro — entrega por link de convite.">
+            <div class="ti">G</div>
+            <strong>Grupo privado</strong>
+            <p>Acesso a comunidades pagas. Entrega por link, não por ficheiro.</p>
+          </button>
+          <button type="button" class="type-card" data-tipo="Videoaula" data-hint="Tutoriais e aulas MP4 com envio automatico depois do pagamento.">
+            <div class="ti">V</div>
+            <strong>Videoaula</strong>
+            <p>Tutoriais e aulas MP4 com envio automatico depois do pagamento.</p>
+          </button>
+        </div>
+        <div class="hint"><strong>O QUE PODE VENDER AQUI</strong><br /><span id="hint-text">Venda livros digitais, manuais e guias em PDF. Pode adicionar ate 5 ficheiros.</span></div>
+      </section>
+
+      <!-- Step 2 dados -->
+      <section class="step-pane hidden" data-step="2">
+        <h1>Dados do produto</h1>
+        <p class="muted">Titulo, descricao e preco ficam visiveis no link de venda.</p>
+        <div class="field" style="margin-top:22px;">
+          <label>Titulo</label>
+          <input id="titulo" maxlength="120" placeholder="Ex: Guia de vendas no WhatsApp" />
+          <div class="help"><span id="c-titulo">0</span>/120 caracteres</div>
+        </div>
+        <div class="field">
+          <label>Descricao</label>
+          <textarea id="descricao" maxlength="2000" placeholder="Explique o que o comprador recebe..."></textarea>
+          <div class="help"><span id="c-desc">0</span>/2000 caracteres</div>
+        </div>
+        <div class="field">
+          <label>Preco em MZN</label>
+          <input id="preco" type="number" min="20" max="45000" value="1500" />
+          <div class="help">Min. 20 MT. Max. 45 000 MT.</div>
+        </div>
+      </section>
+
+      <!-- Step 3 ficheiros (upload OU link de grupo, dependendo do tipo) -->
+      <section class="step-pane hidden" data-step="3">
+        <!-- Variante A: upload de ficheiro (Ebook, Templates, Videoaula) -->
+        <div id="step3-ficheiro">
+          <h1>Ficheiro do produto</h1>
+          <p class="muted">Faz upload do ficheiro que sera entregue ao comprador. Obrigatorio para publicar.</p>
+
+          <div class="drop-file-zone" id="drop-zone" style="margin-top:22px;">
+            <input type="file" id="file-input" accept=".pdf,.zip,.mp4,.mp3,.docx,.xlsx,.pptx,.rar" multiple />
+            <div id="drop-label">
+              <strong style="display:block;margin-bottom:6px;">Clica ou arrasta o ficheiro aqui</strong>
+              <p class="muted" style="font-size:.88rem;">PDF, ZIP, MP4, MP3, Word, Excel (max. 5 ficheiros)</p>
+            </div>
+          </div>
+
+          <div class="file-list" id="file-list"></div>
+
+          <div class="check-box" style="margin-top:16px;">
+            <strong style="font-size:.72rem;letter-spacing:.06em;color:var(--slate);">ANTES DE AVANCAR</strong>
+            <ul>
+              <li id="chk-file" class="bad">FALTA — Adicionar pelo menos 1 ficheiro (obrigatorio)</li>
+              <li class="ok">Formatos aceites: PDF, ZIP, MP4, MP3, Word, Excel</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Variante B: link de convite (Grupo privado) — NÃO é upload, é entrega por link -->
+        <div id="step3-grupo" class="hidden">
+          <h1>Acesso ao grupo</h1>
+          <p class="muted">Um Grupo privado não tem ficheiro para descarregar — o comprador recebe automaticamente o teu link de convite assim que o pagamento for confirmado.</p>
+
+          <div class="field" style="margin-top:22px;">
+            <label>Link de convite (WhatsApp, Telegram, Discord...)</label>
+            <input id="link-grupo" type="url" placeholder="https://chat.whatsapp.com/..." />
+            <div class="help">Cola aqui o link de convite do teu grupo ou comunidade. Tem de começar por https://</div>
+          </div>
+
+          <div class="info-box" style="margin-top:14px;">
+            <strong>Como funciona a entrega</strong> — Depois de pagar, o comprador vê um botão "Entrar no grupo" que abre este link. O link fica associado a este produto — se precisares de trocar o grupo, edita o produto mais tarde. A plataforma não controla quem entra ou sai do grupo; isso é gerido por ti na app de mensagens.
+          </div>
+
+          <div class="check-box" style="margin-top:16px;">
+            <strong style="font-size:.72rem;letter-spacing:.06em;color:var(--slate);">ANTES DE AVANCAR</strong>
+            <ul>
+              <li id="chk-link-grupo" class="bad">FALTA — Adicionar o link de convite (obrigatorio)</li>
+              <li class="ok">O link só é mostrado ao comprador depois do pagamento ser confirmado</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 4 capa -->
+      <section class="step-pane hidden" data-step="4">
+        <h1>Capa e previews</h1>
+        <p class="muted">A capa e obrigatoria. Previews ajudam o comprador a confiar.</p>
+        <p class="kicker" style="margin-top:20px;">Capa</p>
+        <div class="drop-file-zone" id="capa-drop">
+          <input type="file" id="capa-input" accept="image/*" hidden />
+          <img id="capa-preview" class="upload-preview hidden" alt="Pre-visualizacao da capa" />
+          <div id="capa-placeholder">
+            <strong style="display:block;margin-bottom:6px;">Clica ou arrasta uma imagem aqui</strong>
+            <p class="muted" style="font-size:.88rem;">JPG, PNG ou WebP · max. ~4MB</p>
+          </div>
+        </div>
+        <p class="kicker" style="margin-top:18px;">Previews opcionais</p>
+        <div class="field">
+          <label>URL preview (opcional)</label>
+          <input id="preview" placeholder="https://..." />
+        </div>
+        <div class="check-box">
+          <strong style="font-size:.72rem;letter-spacing:.06em;color:var(--slate);">ANTES DE AVANCAR</strong>
+          <ul>
+            <li id="chk-capa" class="bad">FALTA — Adicionar capa obrigatoria</li>
+            <li class="ok">Previews opcionais</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Step 5 carteira de destino -->
+      <section class="step-pane hidden" data-step="5">
+        <h1>Carteira de destino</h1>
+        <p class="muted">Escolhe qual carteira vai receber o dinheiro das vendas deste produto.</p>
+        <div id="lista-carteiras-produto" style="margin-top:20px;"></div>
+        <div class="check-box" style="margin-top:16px;">
+          <strong style="font-size:.72rem;letter-spacing:.06em;color:var(--slate);">ANTES DE AVANCAR</strong>
+          <ul>
+            <li id="chk-carteira" class="bad">FALTA — Escolher a carteira de destino</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Step 6 validacao -->
+      <section class="step-pane hidden" data-step="6">
+        <h1>Validacao do produto</h1>
+        <p class="muted">A taxa esta dispensada. Envia o produto para analise e publicacao.</p>
+        <div class="resumo" style="margin-top:20px;">
+          <div class="kicker">Resumo</div>
+          <h2 id="r-titulo" style="font-size:1.4rem;margin:6px 0;">—</h2>
+          <p class="muted" id="r-meta">—</p>
+          <p class="muted" id="r-ficheiros" style="margin-top:6px;font-size:.88rem;">—</p>
+          <p class="muted" id="r-carteira" style="margin-top:6px;font-size:.88rem;">—</p>
+        </div>
+        <div class="taxa">
+          <div class="lbl">TAXA DISPENSADA</div>
+          <div style="font-size:1.6rem;font-weight:800;margin:6px 0;">0 MZN</div>
+          <p style="color:var(--green);font-weight:700;">A validacao e a publicacao estao isentas de taxa. Produtos proibidos nao serao publicados.</p>
+        </div>
+        <div class="field">
+          <label>Contexto para validacao (opcional) · <span id="c-ctx">0</span>/800</label>
+          <textarea id="contexto" maxlength="800" placeholder="Opcional: explique melhor o que o comprador recebe e porque o produto e seguro."></textarea>
+        </div>
+      </section>
+
+      <!-- Step 7 sucesso -->
+      <section class="step-pane hidden" data-step="7">
+        <div style="text-align:center;padding:24px 0;">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;margin:0 auto 16px;font-size:1.8rem;font-weight:800;">OK</div>
+          <h1>Produto criado!</h1>
+          <p class="muted">Partilha o link abaixo para comecar a receber vendas.</p>
+          <div class="field" style="margin-top:24px;text-align:left;">
+            <label>Link publico</label>
+            <div style="display:flex;gap:8px;">
+              <input id="link-final" readonly />
+              <button class="btn btn-primary" type="button" id="btn-copy">Copiar</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;">
+            <a class="btn btn-outline btn-pill" id="btn-wa" target="_blank">WhatsApp</a>
+            <a class="btn btn-primary btn-pill" id="btn-ver">Ver produto</a>
+          </div>
+          <p style="margin-top:20px;"><a href="/app.html" class="link-u">Ir ao painel</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="wiz-bar" id="wiz-bar">
+    <div class="wiz-bar-in">
+      <button class="btn btn-dark btn-pill" type="button" id="btn-back">Voltar</button>
+      <button class="btn btn-primary btn-pill neu-btn" type="button" id="btn-next">Proximo</button>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/criar.js"></script>
+</body>
+</html>

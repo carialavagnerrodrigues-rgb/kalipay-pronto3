@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel | KaliPay</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="app-bg">
+  <header class="app-nav">
+    <div class="container app-nav-in neu">
+      <a class="logo" href="/app.html"><img src="/assets/logo-transparent.png" alt="KaliPay" /></a>
+      <nav class="nav-tabs">
+        <button type="button" class="on" data-view="painel">Painel</button>
+        <button type="button" data-view="vendas">Vendas</button>
+        <button type="button" data-view="carteira">Carteira</button>
+        <button type="button" data-view="config">Configurações</button>
+      </nav>
+      <div class="app-nav-right">
+        <div id="bell-mount"></div>
+        <div class="user-chip" id="btn-perfil" title="Perfil">
+          <span id="nav-nome">—</span>
+          <span class="avatar" id="nav-avatar">V</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    <!-- PAINEL -->
+    <section id="view-painel">
+      <div class="page-title-row">
+        <div>
+          <h1>Painel</h1>
+          <p>Acompanhe vendas, saldos e produtos</p>
+        </div>
+        <a class="btn btn-primary btn-pill neu-btn" href="/criar.html">Criar produto +</a>
+      </div>
+
+      <div class="neu" id="banner-verif" style="padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div>
+            <strong id="verif-titulo">Verifica a tua conta</strong>
+            <p class="muted" style="font-size:.88rem;margin-top:2px;" id="verif-desc">Verificar conta KYC para permitir levantamentos.</p>
+          </div>
+        </div>
+        <a class="btn btn-dark btn-pill neu-btn" href="/verificar-conta.html" id="verif-cta">Verificar conta</a>
+      </div>
+
+      <div class="fin-head">
+        <div class="fin-metrics">
+          <div>
+            <div class="lbl">Total vendido</div>
+            <div class="val" id="m-total">0 MZN</div>
+          </div>
+          <div>
+            <div class="lbl">Vendas confirmadas</div>
+            <div class="val dark" id="m-count">0</div>
+          </div>
+        </div>
+        <div class="periods neu-inset" id="periods">
+          <button type="button" data-p="hoje">Hoje</button>
+          <button type="button" data-p="7d">7 dias</button>
+          <button type="button" data-p="30d">30 dias</button>
+          <button type="button" class="on" data-p="total">Total</button>
+        </div>
+      </div>
+
+      <div class="grid4">
+        <div class="stat neu clickable" id="card-saldo">
+          <div class="num" id="s-disp">0 MZN</div>
+          <div class="sub">Saldo disponível · Mín. 20 MZN</div>
+        </div>
+        <div class="stat neu">
+          <div class="num dark" id="s-cont">0 MZN</div>
+          <div class="sub">Saldo contabilístico</div>
+        </div>
+        <div class="stat neu clickable" id="card-views">
+          <div class="num dark" id="s-views">0</div>
+          <div class="sub">Visualizações · Links abertos</div>
+        </div>
+      </div>
+
+      <div class="block neu">
+        <div class="block-h">
+          <h2>Lista de produtos (<span id="prod-count">0</span>)</h2>
+        </div>
+        <div class="tools">
+          <input class="search neu-inset" id="busca" placeholder="Buscar produto" />
+          <select class="chip neu-inset" id="filtro-estado">
+            <option value="">Todos estados</option>
+            <option>Ativo</option>
+            <option>Em análise</option>
+          </select>
+          <select class="chip neu-inset" id="filtro-tipo">
+            <option value="">Todos tipos</option>
+            <option>Ebook</option>
+            <option>Templates</option>
+            <option>Grupo privado</option>
+            <option>Videoaula</option>
+          </select>
+        </div>
+        <div id="lista-produtos"></div>
+      </div>
+    </section>
+
+    <!-- VENDAS -->
+    <section id="view-vendas" class="hidden">
+      <div class="page-title-row">
+        <div>
+          <h1>Vendas</h1>
+          <p>Pagamentos confirmados e pendentes</p>
+        </div>
+      </div>
+      <div id="lista-vendas"></div>
+    </section>
+
+    <!-- CARTEIRA -->
+    <section id="view-carteira" class="hidden">
+      <div class="page-title-row">
+        <div>
+          <h1>Carteiras</h1>
+          <p>Cada carteira ligada tem o seu próprio saldo</p>
+        </div>
+        <a class="btn btn-primary btn-pill neu-btn" href="/carteira.html" id="btn-conectar-carteira">Gerir carteiras</a>
+      </div>
+
+      <div id="lista-carteiras-painel" style="margin-bottom:20px;"></div>
+
+      <div class="grid4" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat neu"><div class="num" id="c-disp">0 MZN</div><div class="sub">Disponível (total)</div></div>
+        <div class="stat neu"><div class="num dark" id="c-pend">0 MZN</div><div class="sub">Pendente</div></div>
+        <div class="stat neu"><div class="num dark" id="c-total">0 MZN</div><div class="sub">Total recebido</div></div>
+      </div>
+      <div class="block neu">
+        <div class="block-h"><h2>Levantamento</h2></div>
+        <p class="muted" style="margin-bottom:14px;">Valor mínimo 200MZN. Escolhe a carteira — só podes levantar até ao saldo disponível nela.</p>
+        <div class="field">
+          <label>Carteira</label>
+          <select class="chip neu-inset" id="lev-carteira" style="width:100%;"></select>
+        </div>
+        <div class="field"><label>Valor a levantar (MZN)</label><input id="lev-valor" type="number" min="200" placeholder="10000" /></div>
+        <button class="btn btn-primary neu-btn" id="btn-levantar" type="button">Solicitar levantamento</button>
+        <p id="lev-msg" class="help"></p>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="view-config" class="hidden">
+      <div class="page-title-row">
+        <div>
+          <h1>Configurações</h1>
+          <p>Conta, notificações e segurança</p>
+        </div>
+      </div>
+      <div class="block neu" style="max-width:560px;">
+        <div class="row-card" id="cfg-perfil"><div><strong>Perfil da loja</strong><div class="muted" style="font-size:.88rem;">Nome e contacto</div></div><span class="chev">›</span></div>
+        <div class="row-card" onclick="location.href='/carteira.html'"><div><strong>Pagamentos</strong><div class="muted" style="font-size:.88rem;">Carteiras M-Pesa / eMola</div></div><span class="chev">›</span></div>
+        <div class="row-card" onclick="location.href='/verificar-conta.html'"><div><strong>Verificação de conta</strong><div class="muted" style="font-size:.88rem;">BI e foto</div></div><span class="chev">›</span></div>
+        <div class="row-card" onclick="window.open('https://chat.whatsapp.com/EwqqJlWvs6J9mu2h1JrkNP','_blank')"><div><strong>Suporte</strong><div class="muted" style="font-size:.88rem;">Grupo de WhatsApp</div></div><span class="chev">›</span></div>
+        <div class="row-card" id="cfg-sair" style="color:var(--danger);"><div><strong>Sair da conta</strong></div><span class="chev">›</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile tabbar -->
+  <nav class="mobile-tabbar neu">
+    <button type="button" class="on" data-view="painel">Painel</button>
+    <button type="button" data-view="vendas">Vendas</button>
+    <button type="button" onclick="location.href='/criar.html'">Criar</button>
+    <button type="button" data-view="carteira">Carteira</button>
+    <button type="button" data-view="config">Config</button>
+  </nav>
+
+  <!-- Modal perfil -->
+  <div class="overlay hidden" id="modal-perfil">
+    <div class="modal neu">
+      <div class="modal-head">
+        <button class="modal-close" type="button" data-close>×</button>
+        <div class="kicker">Proprietário da loja</div>
+        <h2 id="mp-nome">—</h2>
+        <p id="mp-tel">—</p>
+      </div>
+      <div class="modal-body">
+        <div class="row-card"><div><strong>Número </strong><div class="muted" style="font-size:.85rem;" id="mp-tel2">—</div></div><span class="chev">›</span></div>
+        <div class="row-card" onclick="location.href='/verificar-conta.html'"><div><strong>Verificação de conta</strong><div class="muted" style="font-size:.85rem;" id="mp-verif">—</div></div><span class="chev">›</span></div>
+        <div class="row-card" onclick="location.href='/carteira.html'"><div><strong>Números de levantamento</strong><div class="muted" style="font-size:.85rem;">Ligar carteira</div></div><span class="chev">›</span></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger-outline neu-btn" type="button" id="btn-logout">Sair</button>
+        <button class="btn btn-dark neu-btn" type="button" data-close>Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal views -->
+  <div class="overlay hidden" id="modal-views">
+    <div class="modal neu">
+      <div class="modal-plain">
+        <button class="modal-close" type="button" data-close style="background:rgba(16,21,31,.15);">×</button>
+        <div class="kicker">Desempenho de hoje</div>
+        <h2>Visualizações por produto</h2>
+        <p class="muted">Produtos ordenados pela visita mais recente.</p>
+        <div class="blue-stat neu-inset"><div><div class="kicker">Total hoje</div><div class="big" id="mv-total">0</div></div></div>
+        <div class="empty-box neu-inset" id="mv-empty">Ainda não houve visualizações hoje.<br /><span class="muted">As aberturas dos teus links aparecem aqui.</span></div>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/bell.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

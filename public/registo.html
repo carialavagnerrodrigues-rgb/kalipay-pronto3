@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Criar conta | KaliPay</title>
+  <link rel="icon" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card glass neu">
+      <a href="/" class="muted" style="font-size:.9rem;">Voltar</a>
+      <h1>Criar conta</h1>
+      <p class="muted" style="margin-bottom:20px;">Comeca a vender produtos digitais em poucos minutos.</p>
+      <form id="form-registo">
+        <div class="field">
+          <label>Nome completo</label>
+          <input id="nome" type="text" placeholder="Joao Manuel" required />
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <div style="display:flex;gap:8px;">
+            <input style="width:90px;" value="+258" disabled />
+            <input id="tel" type="tel" placeholder="84 123 4567" required maxlength="12" />
+          </div>
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input id="email" type="email" placeholder="joao@email.com" required />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input id="senha" type="password" placeholder="Minimo 8 caracteres" minlength="8" required autocomplete="new-password" />
+        </div>
+        <p id="msg" class="err hidden"></p>
+        <button class="btn btn-primary btn-wide neu-btn" type="submit" id="btn-submit">Criar conta</button>
+      </form>
+      <p class="muted" style="margin-top:14px;font-size:.82rem;">
+        Ao criar uma conta, aceitas os Termos de Uso e a Politica de Privacidade.
+      </p>
+      <p class="muted" style="margin-top:16px;text-align:center;font-size:.92rem;">
+        Ja tens conta? <a href="/entrar.html" style="color:var(--blue);font-weight:700;">Entrar</a>
+      </p>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.getElementById('form-registo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value.trim();
+      const telRaw = document.getElementById('tel').value.replace(/\D/g, '');
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      const msg = document.getElementById('msg');
+      const btn = document.getElementById('btn-submit');
+
+      if (telRaw.length < 9) {
+        msg.textContent = 'Telefone invalido.';
+        msg.classList.remove('hidden');
+        return;
+      }
+      if (senha.length < 8) {
+        msg.textContent = 'A senha precisa de pelo menos 8 caracteres.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      const telefone9 = telRaw.slice(-9);
+      if (KPAuth.isAdminPhone(telefone9)) {
+        msg.textContent = 'Este numero esta reservado. Usa a pagina de Entrar.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'A criar conta...';
+      msg.classList.add('hidden');
+
+      try {
+        await KPAuth.register({ nome, telefoneRaw: telefone9, email, senha });
+        location.href = '/app.html';
+      } catch (err) {
+        msg.textContent = err.message || 'Erro ao criar conta. Tenta novamente.';
+        msg.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Criar conta';
+      }
+    });
+  </script>
+</body>
+</html>

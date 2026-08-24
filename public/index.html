@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>KaliPay - Gateway de pagamento para produtos digitais</title>
+<link rel="icon" href="/assets/favicon.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+html{scroll-behavior:smooth}
+body{background:#fff;color:#1C1C1E;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 5%;background:rgba(0,0,0,0.5);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.08)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo img{height:36px;width:auto}
+.logo-word{color:#fff;font-weight:900;font-size:1.3rem;letter-spacing:-.02em}
+.nav-links{display:flex;gap:1.8rem}
+.nav-links a{color:rgba(255,255,255,.88);text-decoration:none;font-size:.9rem;font-weight:500}
+.nav-links a:hover{color:#fff}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.btn-login{color:#fff;text-decoration:none;font-weight:500;font-size:.9rem;padding:.5rem 1rem;border:1px solid rgba(255,255,255,.3);border-radius:8px}
+.btn-orange{background:#F97316;color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;padding:.6rem 1.4rem;border-radius:8px;transition:background .2s}
+.btn-orange:hover{background:#EA580C}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px}
+.drawer{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.96);flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+.drawer.open{display:flex}
+.drawer a{color:#fff;text-decoration:none;font-size:1.4rem;font-weight:700}
+.drawer .close{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer}
+.drawer .d-cta{background:#F97316;color:#fff;padding:.9rem 2.5rem;border-radius:12px;font-weight:700}
+#inicio{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.hero-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2;animation: zoomBg 20s infinite alternate}@keyframes zoomBg{0%{transform:scale(1)}100%{transform:scale(1.1)}}
+.hero-ov{position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.48) 55%,rgba(0,0,0,.12) 100%)}
+.hero-c{padding:130px 5% 80px;max-width:740px;color:#fff}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(249,115,22,.22);border:1px solid rgba(249,115,22,.5);padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:700;color:#FED7AA;margin-bottom:1.8rem}
+.badge span{width:8px;height:8px;background:#F97316;border-radius:50%;display:inline-block}
+h1{font-size:clamp(2.6rem,6vw,4.8rem);font-weight:900;line-height:1.07;letter-spacing:-1.5px;margin-bottom:1.4rem}
+h1 .ac{color:#F97316}
+.sub{font-size:1.1rem;line-height:1.65;color:rgba(255,255,255,.82);margin-bottom:2.4rem;max-width:540px}
+.btns{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-hero{display:inline-flex;align-items:center;gap:8px;background:#F97316;color:#fff;text-decoration:none;padding:.95rem 2rem;border-radius:12px;font-weight:700;font-size:1rem;box-shadow:0 8px 28px rgba(249,115,22,.45);transition:background .2s,transform .15s}
+.btn-hero:hover{background:#EA580C;transform:translateY(-2px)}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;padding:.95rem 2rem;border-radius:12px;font-weight:600;font-size:1rem;border:1.5px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);transition:background .2s,transform .15s}
+.btn-ghost:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+.pills{display:flex;gap:1.2rem;margin-top:2.2rem;flex-wrap:wrap}
+.pill{font-size:.8rem;color:rgba(255,255,255,.7);font-weight:500}
+.pill::before{content:'✓ ';color:#F97316;font-weight:900}
+section{padding:90px 5%}
+.wrap{max-width:1180px;margin:0 auto}
+.lbl{font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#F97316;margin-bottom:.8rem}
+.sec-h{font-size:clamp(1.9rem,4vw,2.9rem);font-weight:900;letter-spacing:-.5px;margin-bottom:1rem}
+.sec-s{font-size:1rem;color:#6B7280;max-width:540px;line-height:1.65}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem}
+#sobre{background:#FFF7ED}
+.vis{background:linear-gradient(135deg,#F97316,#EA580C);border-radius:24px;padding:2.5rem;color:#fff}
+.vis h3{font-size:1.4rem;font-weight:800;margin-bottom:.8rem}
+.vis p{opacity:.85;line-height:1.6;font-size:.95rem}
+.pay-logos{display:flex;gap:1.5rem;align-items:center;margin-top:1.5rem}
+.pay-logos img{height:55px;width:55px;object-fit:contain;background:#fff;padding:4px;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.card{background:#FAFAFA;border-radius:18px;padding:1.8rem;border:1px solid #E5E7EB;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.07)}
+.ic{width:48px;height:48px;border-radius:12px;background:#FFF7ED;display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+.card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.card p{font-size:.87rem;color:#6B7280;line-height:1.6}
+#pd{background:#1C1C1E;color:#fff}
+#pd .sec-h{color:#fff}
+#pd .sec-s{color:rgba(255,255,255,.6)}
+.pcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.8rem;transition:background .2s}
+.pcard:hover{background:rgba(255,255,255,.1)}
+.pcard h3{font-size:1rem;font-weight:700;color:#fff;margin:1rem 0 .4rem}
+.pcard p{font-size:.87rem;color:rgba(255,255,255,.6);line-height:1.6}
+#como{background:#FFF7ED}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:1.5rem;align-items:flex-start;padding:1.8rem 0;border-bottom:1px solid #FED7AA}
+.step:last-child{border:none}
+.snum{width:46px;height:46px;border-radius:50%;background:#F97316;color:#fff;font-weight:900;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sbody h3{font-size:1rem;font-weight:700;margin-bottom:.3rem}
+.sbody p{font-size:.88rem;color:#6B7280;line-height:1.6}
+.cta-box{background:linear-gradient(135deg,#F97316,#C2410C);border-radius:22px;padding:2.5rem;color:#fff;text-align:center}
+.cta-box h3{font-size:1.7rem;font-weight:800;margin-bottom:.8rem}
+.cta-box p{opacity:.85;margin-bottom:1.8rem;font-size:.95rem}
+.btn-wh{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#EA580C;text-decoration:none;padding:.95rem 2.2rem;border-radius:12px;font-weight:700;font-size:1rem}
+.btn-wh:hover{opacity:.9}
+#ct{background:#fff}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:start}
+.ci{display:flex;flex-direction:column;gap:1.2rem}
+.citem{display:flex;align-items:center;gap:1rem;padding:1.1rem;background:#FFF7ED;border-radius:12px;font-size:.9rem;font-weight:500}
+.cicon{width:38px;height:38px;background:#F97316;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cform{display:flex;flex-direction:column;gap:.9rem}
+.cform input,.cform textarea{width:100%;padding:.85rem 1.1rem;border:1.5px solid #E5E7EB;border-radius:10px;font-size:.92rem;font-family:inherit;outline:none;transition:border-color .2s}
+.cform input:focus,.cform textarea:focus{border-color:#F97316}
+.cform textarea{min-height:120px;resize:vertical}
+.btn-send{background:#F97316;color:#fff;border:none;padding:.95rem;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s;width:100%}
+.btn-send:hover{background:#EA580C}
+footer{background:#1C1C1E;color:rgba(255,255,255,.6);padding:2.5rem 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.fl{font-weight:800;font-size:1.15rem;color:#fff}
+.flinks{display:flex;gap:1.8rem;flex-wrap:wrap}
+.flinks a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.83rem}
+.flinks a:hover{color:#fff}
+@media(max-width:900px){.two,.cgrid{grid-template-columns:1fr;gap:2rem}.three{grid-template-columns:1fr}}
+@media(max-width:768px){.nav-links,.btn-login{display:none}.hamburger{display:block}section{padding:65px 5%}.btns{flex-direction:column}.btn-hero,.btn-ghost{justify-content:center}.flinks{display:none}.hero-ov{background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 38%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.75) 100%)}.hero-c{padding:110px 6% 60px}.hero-img{object-position:top center}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <a href="#inicio" class="logo"><img src="/assets/logo-icon.png" alt="KaliPay"/><span class="logo-word">KaliPay</span></a>
+  <div class="nav-links">
+    <a href="#inicio">Início</a>
+    <a href="#sobre">Sobre Nós</a>
+    <a href="#links-pagamento">Links de Pagamento</a>
+    <a href="#pd">Produtos Digitais</a>
+   
+  </div>
+  <div class="nav-right">
+    <a href="/entrar.html" class="btn-login">Entrar</a>
+    <a href="/registo.html" class="btn-orange">Começar →</a>
+  </div>
+  <button class="hamburger" id="hbg" aria-label="Menu">
+    <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+<div class="drawer" id="drawer">
+  <button class="close" id="cls">✕</button>
+  <a href="#inicio" class="dl">Início</a>
+  <a href="#sobre" class="dl">Sobre Nós</a>
+  <a href="#links-pagamento" class="dl">Links de Pagamento</a>
+  <a href="#pd" class="dl">Produtos Digitais</a>
+  
+  <a href="/entrar.html" class="dl">Entrar</a>
+  <a href="/registo.html" class="d-cta">Começar Grátis →</a>
+</div>
+<section id="inicio">
+  <picture>
+    <source media="(max-width: 768px)" srcset="/assets/fundo-mobile.jpg">
+    <img src="/assets/fundo-desktop.jpg" alt="Vendedora a gerir a loja KaliPay pelo telemóvel" class="hero-img">
+  </picture>
+  <div class="hero-ov"></div>
+  <div class="hero-c">
+
+    <h1>Venda produtos digitais.<br><span class="ac">Receba em segundos.</span></h1>
+    <p class="sub">Crie a sua loja online, partilhe um link e receba pagamentos via M-Pesa e e-Mola automaticamente — sem complicações técnicas, sem mensalidade.</p>
+    <div class="btns">
+      <a href="/registo.html" class="btn-hero">Criar loja grátis <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      <a href="#como" class="btn-ghost"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg> Ver como funciona</a>
+    </div>
+    <div class="pills">
+      <span class="pill">Sem mensalidade</span>
+      <span class="pill">Entrega automática</span>
+      <span class="pill">M-Pesa e e-Mola</span>
+      <span class="pill">Suporte local</span>
+    </div>
+  </div>
+</section>
+<section id="sobre">
+  <div class="wrap two">
+    <div>
+      <p class="lbl">Sobre Nós</p>
+      <h2 class="sec-h">Feito em Moçambique, para Moçambique.</h2>
+      <p class="sec-s">A KaliPay nasceu para resolver um problema real: como vender produtos digitais localmente, sem precisar de cartão internacional. Qualquer pessoa com telemóvel pode criar a sua loja e começar a vender os seus produtos com facilidade e segurança.</p>
+    </div>
+    <div class="vis">
+      <h3>A plataforma que já confia nos moçambicanos</h3>
+      <p>Integrámos directamente com os sistemas de pagamento mais usados em Moçambique para que nunca percas uma venda.</p>
+      <div class="pay-logos">
+        <img src="/assets/mpesa.png" alt="M-Pesa"/>
+        <img src="/assets/emola.png" alt="e-Mola"/>
+      </div>
+      <p style="margin-top:1.5rem;font-size:.83rem;opacity:.8">Confirmação automática em menos de 30 segundos.</p>
+    </div>
+  </div>
+</section>
+<section id="links-pagamento" style="background:#fff">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:3rem">
+      <p class="lbl">Links de Pagamento</p>
+      <h2 class="sec-h">Um link. Milhares de vendas.</h2>
+      <p class="sec-s" style="margin:0 auto">Cria um link personalizado e partilha onde quiseres — WhatsApp, Facebook, Instagram ou email.</p>
+    </div>
+    <div class="three">
+      <div class="card"><div class="ic"><svg width="22" height="22" fill="none" stroke="#F97316" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h3>Link Instantâneo</h3><p>Cria e partilha o teu link em menos de 2 minutos. Sem configurações técnicas.</p></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" fill="none" stroke="#F97316" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><h3>Checkout Profissional</h3><p>Página de pagamento com a tua marca, logo e cores. Inspira confiança nos clientes.</p></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" fill="none" stroke="#F97316" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h3>Análises em Tempo Real</h3><p>Acompanha vendas, receitas e cliques no painel. Dados claros para crescer mais.</p></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" fill="none" stroke="#F97316" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Pagamentos Seguros</h3><p>Cada transação é verificada com a operadora antes de liberar o produto.</p></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" fill="none" stroke="#F97316" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Confirmação em 30s</h3><p>O webhook da operadora confirma o pagamento. O produto é entregue sem atrasos.</p></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" fill="none" stroke="#F97316" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>Histórico Completo</h3><p>Exporta relatórios de vendas e pagamentos para fazer as contas no fim do mês.</p></div>
+    </div>
+  </div>
+</section>
+<section id="pd">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:3rem">
+      <p class="lbl">Produtos Digitais</p>
+      <h2 class="sec-h">Vende qualquer produto digital.</h2>
+      <p class="sec-s" style="margin:0 auto;color:rgba(255,255,255,.6)">Desde eBooks a cursos completos — a KaliPay entrega o produto ao cliente logo após o pagamento.</p>
+    </div>
+    <div class="three">
+      <div class="pcard"><div class="ic" style="background:#FEF3C7"><svg width="22" height="22" fill="none" stroke="#B45309" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>eBooks e PDFs</h3><p>Vende livros digitais, guias, manuais. O cliente recebe o ficheiro automaticamente.</p></div>
+      <div class="pcard"><div class="ic" style="background:#DCFCE7"><svg width="22" height="22" fill="none" stroke="#15803D" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><h3>Cursos Online</h3><p>Partilha acesso ao teu curso no YouTube, Notion ou qualquer plataforma de ensino.</p></div>
+      <div class="pcard"><div class="ic" style="background:#EDE9FE"><svg width="22" height="22" fill="none" stroke="#7C3AED" stroke-width="2" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></div><h3>Templates e Design</h3><p>Vende templates de Canva, Excel, Word, Figma e outros ficheiros prontos a usar.</p></div>
+      <div class="pcard"><div class="ic" style="background:#FFEDD5"><svg width="22" height="22" fill="none" stroke="#C2410C" stroke-width="2" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div><h3>Acessos e Licenças</h3><p>Vende códigos de acesso, passwords e licenças de software. Entrega imediata.</p></div>
+      <div class="pcard"><div class="ic" style="background:#FEE2E2"><svg width="22" height="22" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Música e Áudio</h3><p>Artistas e produtores podem vender beats, músicas e podcasts directamente.</p></div>
+      <div class="pcard"><div class="ic" style="background:#D1FAE5"><svg width="22" height="22" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="12"/><path d="M2 12h20"/></svg></div><h3>E muito mais</h3><p>Qualquer produto que possa ser entregue via link ou ficheiro digital pode ser vendido.</p></div>
+    </div>
+    <div style="text-align:center;margin-top:2.5rem"><a href="/registo.html" class="btn-hero">Criar a minha loja agora →</a></div>
+  </div>
+</section>
+<section id="como">
+  <div class="wrap two" style="gap:4rem">
+    <div>
+      <p class="lbl">Como Funciona</p>
+      <h2 class="sec-h">3 passos para começar a receber.</h2>
+      <div class="steps" style="margin-top:2rem">
+        <div class="step"><div class="snum">1</div><div class="sbody"><h3>Cria a tua conta grátis</h3><p>Regista-te com o teu número de telemóvel. Sem cartão de crédito. Sem documentos no início.</p></div></div>
+        <div class="step"><div class="snum">2</div><div class="sbody"><h3>Adiciona o teu produto</h3><p>Coloca o nome, preço, descrição e o link do ficheiro. O checkout fica pronto em 5 minutos.</p></div></div>
+        <div class="step"><div class="snum">3</div><div class="sbody"><h3>Partilha e recebe</h3><p>Partilha o link. O cliente paga via M-Pesa ou e-Mola e recebe o produto automaticamente.</p></div></div>
+      </div>
+    </div>
+    <div class="cta-box">
+      <h3>Pronto para começar?</h3>
+      <p>Junta-te a mais de 500 vendedores que já usam a KaliPay para ganhar dinheiro online em Moçambique.</p>
+      <a href="/registo.html" class="btn-wh">Criar conta grátis →</a>
+      <p style="margin-top:1.2rem;font-size:.8rem;opacity:.7">Sem mensalidade · Sem cartão de crédito</p>
+    </div>
+  </div>
+</section>
+<section id="ct">
+  <div class="wrap">
+    
+    </div>
+  </div>
+</section>
+<footer>
+  <span class="fl">KaliPay</span>
+  <div class="flinks">
+    <a href="#sobre">Sobre Nós</a>
+    <a href="#links-pagamento">Pagamentos</a>
+    <a href="#pd">Produtos</a>
+  
+    <a href="/entrar.html">Entrar</a>
+  </div>
+  <span style="font-size:.8rem">© KaliPay · Moçambique</span>
+</footer>
+<script>
+document.getElementById('hbg').onclick=()=>document.getElementById('drawer').classList.add('open');
+document.getElementById('cls').onclick=()=>document.getElementById('drawer').classList.remove('open');
+document.querySelectorAll('.dl,.d-cta').forEach(a=>a.addEventListener('click',()=>document.getElementById('drawer').classList.remove('open')));
+function sc(e){e.preventDefault();var b=document.getElementById('sbtn');b.textContent='Enviado! Responderemos em breve ✓';b.style.background='#16a34a';b.disabled=true;}
+window.addEventListener('scroll',()=>{document.getElementById('nav').style.background=window.scrollY>60?'rgba(0,0,0,.92)':'rgba(0,0,0,.5)';});
+</script>
+</body>
+</html>

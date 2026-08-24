@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carteiras | KaliPay</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="app-bg">
+  <header class="app-nav">
+    <div class="container app-nav-in neu">
+      <a class="logo" href="/app.html"><img src="/assets/logo-transparent.png" alt="KaliPay" /></a>
+      <a class="btn btn-outline btn-pill neu-btn" href="/app.html">Painel</a>
+    </div>
+  </header>
+
+  <main class="container page" style="max-width:720px;">
+    <h1 style="font-size:2rem;font-weight:700;">Carteiras</h1>
+    <p class="muted" style="margin:8px 0 24px;">Liga várias contas M-Pesa e eMola. Cada produto que crias escolhe qual carteira recebe o dinheiro.</p>
+
+    <div class="block neu" style="margin-bottom:16px;" id="box-lista-carteiras">
+      <h2 style="font-size:1.05rem;margin-bottom:8px;">As tuas carteiras</h2>
+      <div id="lista-carteiras"><p class="muted" style="font-size:.9rem;">A carregar…</p></div>
+    </div>
+
+    <div class="block neu" style="margin-bottom:16px;">
+      <h2 style="font-size:1.05rem;margin-bottom:8px;">Adicionar carteira</h2>
+      <p class="muted" style="margin-bottom:12px;font-size:.92rem;">Seleciona o método e preenche os dados. Podes ligar até 10 contas por método.</p>
+      <div class="wallet-card on" data-w="mpesa" id="w-mpesa">
+        <img src="/assets/mpesa.png" alt="M-Pesa" />
+        <div>
+          <strong style="color:var(--mpesa);">M-Pesa</strong>
+          <p class="muted" style="font-size:.9rem;margin-top:2px;">Recebe na tua conta M-Pesa (Vodacom 84/85).</p>
+        </div>
+      </div>
+      <div class="wallet-card" data-w="emola" id="w-emola">
+        <img src="/assets/emola.png" alt="eMola" />
+        <div>
+          <strong style="color:var(--emola);">eMola</strong>
+          <p class="muted" style="font-size:.9rem;margin-top:2px;">Recebe na tua conta eMola (Movitel 86/87).</p>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px;"><label>Nome do titular</label><input id="nome" autocomplete="name" /></div>
+      <div class="field">
+        <label>Número de telefone</label>
+        <div style="display:flex;gap:8px;">
+          <input style="width:90px;" value="+258" disabled aria-label="Código do país" />
+          <input id="tel" type="tel" placeholder="84 123 4567" maxlength="12" autocomplete="tel" />
+        </div>
+        <div class="help">Ex: 84 123 4567</div>
+      </div>
+      <div class="field">
+        <label>Nome da carteira (opcional)</label>
+        <input id="apelido" placeholder="Ex: Carteira principal, Loja 2..." maxlength="40" />
+      </div>
+      <div class="info-box">
+        <strong>Importante</strong> — Certifica-te de que o número está correto. Levantamentos só podem ser feitos para esta conta.
+      </div>
+      <button class="btn btn-primary btn-wide neu-btn" type="button" id="btn-conectar">Adicionar carteira</button>
+      <p id="msg" class="help"></p>
+    </div>
+
+    <div class="block neu">
+      <h2 style="font-size:1.05rem;margin-bottom:10px;">Como funciona?</h2>
+      <ol class="ussd-steps">
+        <li><strong>Adiciona</strong> — Preenche os dados e liga a carteira.</li>
+        <li><strong>Escolhe ao criar produto</strong> — Cada produto define qual carteira recebe o dinheiro dele.</li>
+        <li><strong>Levanta por carteira</strong> — Cada carteira tem o seu próprio saldo, separado das outras.</li>
+      </ol>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    const user = KPAuth.require();
+    if (!user) throw new Error('auth');
+    const $ = (s) => document.querySelector(s);
+    function $$(s) { return Array.from(document.querySelectorAll(s)); }
+    let metodo = 'mpesa';
+    let carteiras = [];
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function carregarCarteiras() {
+      const box = $('#lista-carteiras');
+      try {
+        const { carteiras: lista } = await KPApi.listarCarteiras(user.telefoneRaw);
+        carteiras = lista || [];
+      } catch (e) {
+        box.innerHTML = '<p class="err">Não foi possível carregar as carteiras. Tenta recarregar a página.</p>';
+        return;
+      }
+      renderLista();
+    }
+
+    function renderLista() {
+      const box = $('#lista-carteiras');
+      if (!carteiras.length) {
+        box.innerHTML = '<div class="empty-box">Ainda não ligaste nenhuma carteira.<br /><span class="muted">Adiciona uma abaixo para começares a receber.</span></div>';
+        return;
+      }
+      box.innerHTML = carteiras.map((w) => {
+        const isMpesa = w.metodo === 'mpesa';
+        const logo = isMpesa ? '/assets/mpesa.png' : '/assets/emola.png';
+        const nomeMetodo = isMpesa ? 'M-Pesa' : 'eMola';
+        return `
+        <div class="row-card" style="align-items:center;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${logo}" alt="${nomeMetodo}" style="height:28px;width:28px;object-fit:contain;border-radius:5px;" />
+            <div>
+              <strong>${escapeHtml(w.apelido || nomeMetodo)}</strong>
+              <div class="muted" style="font-size:.85rem;">+258 ${w.numero} · ${escapeHtml(w.titular || '')}</div>
+            </div>
+          </div>
+          <div style="text-align:right;display:flex;align-items:center;gap:12px;">
+            <button type="button" class="btn btn-outline btn-pill neu-btn btn-remover-carteira" data-id="${w.id}" style="padding:.4rem .8rem;font-size:.8rem;">Remover</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      $$('.btn-remover-carteira').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Remover esta carteira? Produtos ligados a ela deixarão de ter destino de pagamento definido.')) return;
+          btn.disabled = true;
+          try {
+            await KPApi.removerCarteira(user.telefoneRaw, btn.dataset.id);
+            await carregarCarteiras();
+          } catch (e) {
+            alert(e.message || 'Erro ao remover carteira.');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    $('#nome').value = user.nome || '';
+
+    document.querySelectorAll('.wallet-card').forEach((c) => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('.wallet-card').forEach((x) => x.classList.remove('on'));
+        c.classList.add('on');
+        metodo = c.dataset.w;
+      });
+    });
+
+    $('#btn-conectar').addEventListener('click', async () => {
+      const nome = $('#nome').value.trim();
+      const tel = $('#tel').value.replace(/\D/g, '').slice(-9);
+      const apelido = $('#apelido').value.trim();
+      const msg = $('#msg');
+      const btn = $('#btn-conectar');
+
+      msg.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'A adicionar...';
+
+      try {
+        await KPApi.criarCarteira({
+          vendedorTelefone: user.telefoneRaw,
+          metodo,
+          numero: tel,
+          titular: nome,
+          apelido,
+        });
+        msg.textContent = 'Carteira adicionada com sucesso.';
+        msg.style.color = 'var(--green)';
+        $('#tel').value = '';
+        $('#apelido').value = '';
+        await carregarCarteiras();
+      } catch (e) {
+        msg.textContent = e.message || 'Erro ao adicionar carteira.';
+        msg.style.color = 'var(--danger)';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Adicionar carteira';
+      }
+    });
+
+    carregarCarteiras();
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout | KaliPay</title>
+  <link rel="icon" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="app-bg">
+  <header class="container" style="padding:18px 0;">
+    <a class="logo" href="/"><img src="/assets/logo-transparent.png" alt="KaliPay" /></a>
+  </header>
+
+  <main class="container-xs" style="padding-bottom:60px;">
+    <div class="pay-box neu" id="box-produto">
+      <p class="muted" style="font-size:.85rem;">A carregar produto…</p>
+    </div>
+
+    <div class="pay-box neu hidden" id="box-pay" style="margin-top:14px;">
+      <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:6px;">Como queres pagar?</h2>
+      <div class="methods">
+        <button type="button" class="method neu-inset on" data-op="VODACOM">
+          <img src="/assets/mpesa.png" alt="M-Pesa" />
+          <div><strong>M-Pesa</strong><span class="muted" style="font-size:.8rem;">Vodacom</span></div>
+        </button>
+        <button type="button" class="method neu-inset" data-op="MOVITEL">
+          <img src="/assets/emola.png" alt="eMola" />
+          <div><strong>eMola</strong><span class="muted" style="font-size:.8rem;">Movitel</span></div>
+        </button>
+      </div>
+      <div class="field">
+        <label>Número que vai pagar</label>
+        <div style="display:flex;gap:8px;">
+          <input style="width:90px;" value="+258" disabled />
+          <input id="tel-pagador" type="tel" placeholder="84 123 4567" maxlength="12" />
+        </div>
+        <p class="help" id="tel-hint">Número Vodacom (84/85)</p>
+      </div>
+      <p id="pay-err" class="err hidden"></p>
+      <button class="btn btn-primary btn-wide btn-lg neu-btn" type="button" id="btn-pagar">Pagar</button>
+      <p class="muted" style="text-align:center;margin-top:14px;font-size:.85rem;">Pagamento 100% seguro e protegido pela KaliPay</p>
+    </div>
+
+    <div class="pay-box neu hidden" id="box-ussd" style="margin-top:14px;text-align:center;">
+      <div class="spinner" id="ussd-spinner" style="width:46px;height:46px;border-radius:50%;border:3px solid rgba(28,28,30,.12);border-top-color:var(--blue);margin:4px auto 16px;animation:kp-spin .8s linear infinite;"></div>
+      <h2 style="font-size:1.25rem;font-weight:700;" id="ussd-title">A processar pagamento…</h2>
+      <p class="muted" style="margin-top:8px;">Vais receber um pedido de pagamento no teu telemóvel.<br />Aguarda a mensagem e introduz o teu PIN para autorizar a compra.</p>
+      <p class="muted" style="text-align:center;margin-top:14px;">Valor: <strong id="ussd-valor">—</strong></p>
+      <p id="ussd-status" class="help" style="text-align:center;margin-top:6px;">A aguardar confirmação…</p>
+      <button class="btn btn-outline btn-wide neu-btn" type="button" id="btn-cancel" style="margin-top:16px;">Cancelar</button>
+    </div>
+
+    <div class="pay-box neu hidden" id="box-fail" style="margin-top:14px;text-align:center;">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--danger-bg);color:var(--danger);display:grid;place-items:center;margin:0 auto 14px;font-size:1.8rem;">✕</div>
+      <h2 style="font-size:1.4rem;font-weight:700;" id="fail-title">Pagamento não concluído</h2>
+      <p class="muted" style="margin-top:6px;" id="fail-msg">Não foi possível confirmar o pagamento.</p>
+      <button class="btn btn-primary btn-wide neu-btn" type="button" id="btn-tentar-novamente" style="margin-top:18px;">Tentar novamente</button>
+    </div>
+
+    <div class="pay-box neu hidden" id="box-ok" style="margin-top:14px;text-align:center;">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;margin:0 auto 14px;font-size:1.8rem;">✓</div>
+      <h2 style="font-size:1.5rem;font-weight:700;">Pagamento aprovado!</h2>
+      <p class="muted">O teu pagamento foi confirmado com sucesso.</p>
+      <div class="neu-inset" style="text-align:left;margin:18px 0;border-radius:12px;padding:14px;">
+        <div class="muted" style="font-size:.85rem;">Valor pago</div>
+        <strong id="ok-valor">—</strong>
+        <div class="muted" style="font-size:.85rem;margin-top:10px;">Método</div>
+        <strong id="ok-metodo">—</strong>
+      </div>
+      <a class="btn btn-primary btn-wide neu-btn" id="btn-download" href="#" target="_blank">Baixar produto</a>
+      <p class="muted" style="margin-top:12px;font-size:.85rem;" id="ok-nota">Guarda este ecrã. O ficheiro será enviado / libertado após confirmação.</p>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>
